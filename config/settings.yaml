@@ -158,8 +158,8 @@ general:
       type: bool
       value: true
       default: true
-      description: >
-        Show the guided tour of the interface when the application starts.
+      description: Show the guided tour of the interface when the application starts.
+      help: >
         This switches itself off once the tour has been seen; turn it back on
         to get the tour again on the next launch. The tour can also be
         replayed at any time from Help > Tutorial.
@@ -192,10 +192,10 @@ general:
       type: string
       value: "5s"
       default: "5s"
-      description: >
-        How long you can pause mid-trigger before QSnippet forgets what you've
-        typed so far. Accepts a plain number of seconds, or a value with units
-        such as "500ms" or "5s". Set to "off" to disable the timeout so a
+      description: How long you can pause mid-trigger before QSnippet forgets what you've typed so far.
+      help: >
+        Accepts a plain number of seconds, or a value with units such as
+        "500ms" or "5s". Set to "off" to disable the timeout so a
         partially-typed trigger never expires from inactivity.
 
   dynamic_placeholders:
@@ -207,7 +207,8 @@ general:
       options:
         - "single_form"
         - "sequential"
-      description: >
+      description: How [[placeholder]] fields are prompted for before pasting.
+      help: >
         When a snippet contains [[placeholder]] fields, show them all at
         once in a single form ("single_form") or one at a time as a
         step-by-step wizard ("sequential").
@@ -239,8 +240,8 @@ general:
         - "300"
         - "600"
         - "off"
-      description: >
-        Seconds of inactivity before the new snippet form is closed automatically.
+      description: Seconds of inactivity before the new snippet form is closed automatically.
+      help: >
         If no content has been entered the form closes silently; otherwise you are
         prompted to save or discard. Set to "off" to disable.
 
@@ -250,10 +251,10 @@ general:
       type: bool
       value: true
       default: true
-      description: >
-        Show a system notification when the window is closed to the tray, so you
-        know QSnippet is still running in the background. Turn off to close
-        silently.
+      description: Show a system notification when the window is closed to the tray.
+      help: >
+        The notification lets you know QSnippet is still running in the
+        background. Turn off to close silently.
 
 notices:
   disable_notices:
@@ -274,9 +275,10 @@ updates:
     type: bool
     value: true
     default: true
-    description: >
-      Check for a new version shortly after QSnippet starts. The check runs in
-      the background and updates are never installed without asking.
+    description: Check for a new version shortly after QSnippet starts.
+    help: >
+      The check runs in the background and updates are never installed
+      without asking.
 
   check_interval_hours:
     type: integer
@@ -285,9 +287,10 @@ updates:
     default: 24
     min: 1
     max: 168
-    description: >
-      Minimum hours between automatic update checks. Checking from
-      Help > Check for Updates always runs immediately regardless of this.
+    description: Minimum hours between automatic update checks.
+    help: >
+      Checking from Help > Check for Updates always runs immediately
+      regardless of this.
 
   last_check:
     type: string
@@ -304,10 +307,11 @@ updates:
     options:
       - "main"
       - "dev"
-    description: >
-      Which releases to check for. "Main" is the stable channel and is what
-      almost everyone should use. "Dev" includes pre-release builds that may
-      be unstable or contain unfinished features.
+    description: Which releases to check for.
+    help: >
+      "Main" is the stable channel and is what almost everyone should use.
+      "Dev" includes pre-release builds that may be unstable or contain
+      unfinished features.
 
 backups:
   database_backups:
@@ -339,7 +343,10 @@ saving:
     type: bool
     value: true
     default: true
-    description: Keep a history of previous versions each time a snippet is edited or renamed, so it can be restored later. Turning this off does not delete history already saved - you'll be asked whether to keep it or purge it.
+    description: Keep a history of previous versions each time a snippet is edited or renamed, so it can be restored later.
+    help: >
+      Turning this off does not delete history already saved; you'll be
+      asked whether to keep it or purge it.
 
   version_history_limit:
     type: integer

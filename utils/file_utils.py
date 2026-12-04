@@ -832,7 +832,7 @@ class FileUtils:
         removed from their old location and replaced at the new location using the
         default value. For settings leaf nodes (dicts containing both 'value' and
         'default' keys), only the 'value' field is carried from the user; all other
-        metadata ('type', 'default', 'description', 'hidden') always comes from the
+        metadata ('type', 'default', 'description', 'help', 'hidden') always comes from the
         default. For plain scalar values, the user value is preserved at exact path
         matches.
 

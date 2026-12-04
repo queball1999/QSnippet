@@ -54,7 +54,12 @@ UPDATER_SHA256 = "$UPDATER_SHA256"
 Write-Host "Generated build_info.py ($BUILD_DATE, commit $GIT_COMMIT)" -ForegroundColor Cyan
 
 Write-Host "Running PyInstaller..."
-& pyinstaller @PYINSTALLER_ARGS
+# Run through `python -m`, not the pyinstaller.exe launcher. On a mapped
+# network drive the launcher resolves its path to \\?\UNC\..., where
+# PySide6's Shiboken DLL fails to load ("The parameter is incorrect").
+# PyInstaller's Qt hook then silently collects no plugins, and the exe dies
+# with "no Qt platform plugin could be initialized".
+& python -m PyInstaller @PYINSTALLER_ARGS
 
 # Create portable zip package
 Write-Host "Creating portable zip package..." -ForegroundColor Cyan

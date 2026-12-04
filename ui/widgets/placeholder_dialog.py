@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtGui import QFont, QIcon
 from .QAnimatedSwitch import QAnimatedSwitch
 from .password_field import eye_icons
+from .help_button import HelpButton
 from utils.file_utils import FileUtils
 
 logger = logging.getLogger(__name__)
@@ -119,7 +120,26 @@ class PlaceholderDialog(QDialog):
         btn_row.addWidget(self.delete_btn)
         btn_row.addStretch()
 
-        left_layout.addWidget(left_title)
+        self.placeholders_help = HelpButton(
+            "Placeholders are tokens like {{date}} that you put in a snippet. "
+            "When the snippet is pasted, each one is swapped for its value.\n\n"
+            "System placeholders are built in and filled in automatically. "
+            "Custom placeholders are ones you create here with your own fixed "
+            "value, such as your email address.\n\n"
+            "In the snippet editor, type {{ to pick one from a list. Need a "
+            "value you type in at paste time instead? Use a fill-in field like "
+            "[[name]].",
+            title="What Are Placeholders?",
+            parent=self,
+        )
+        left_title_row = QHBoxLayout()
+        left_title_row.setContentsMargins(0, 0, 0, 0)
+        left_title_row.setSpacing(4)
+        left_title_row.addWidget(left_title, alignment=Qt.AlignVCenter)
+        left_title_row.addWidget(self.placeholders_help, alignment=Qt.AlignVCenter)
+        left_title_row.addStretch()
+
+        left_layout.addLayout(left_title_row)
         left_layout.addWidget(self.table)
         left_layout.addLayout(btn_row)
 
@@ -210,6 +230,15 @@ class PlaceholderDialog(QDialog):
         value_header_row = QHBoxLayout()
         value_header_row.setContentsMargins(0, 0, 0, 0)
         value_header_row.addWidget(value_label)
+        self.value_help = HelpButton(
+            "The text that replaces {{name}} when a snippet using this "
+            "placeholder is pasted.\n\n"
+            "Turn on Vault Encrypted for values you want kept private, such as "
+            "account numbers. The vault must be unlocked to view or edit them.",
+            title="Replacement Value",
+            parent=self,
+        )
+        value_header_row.addWidget(self.value_help, alignment=Qt.AlignVCenter)
         value_header_row.addStretch()
         value_header_row.addWidget(self.unlock_vault_btn)
         value_header_row.addWidget(self.reveal_value_btn)

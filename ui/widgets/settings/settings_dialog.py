@@ -188,7 +188,8 @@ class SettingsDialog(QDialog):
                         continue
                     label = key.replace("_", " ").title()
                     desc = value.get("description", "")
-                    text = f"{label} {desc}".lower()
+                    help_text = value.get("help", "") or ""
+                    text = f"{label} {desc} {help_text}".lower()
 
                     self.search_index.append(
                         SearchResult(

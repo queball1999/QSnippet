@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt, QUrl, QSize
 from PySide6.QtGui import QIcon, QDesktopServices
 
 from utils.file_utils import FileUtils
+from ui.widgets.help_button import HelpButton
 
 logger = logging.getLogger(__name__)
 
@@ -93,11 +94,8 @@ class BackupSettingsPage(QWidget):
         layout.addLayout(content)
 
         desc = QLabel(
-            "Before an update changes how snippets are stored, QSnippet copies the "
-            "database and exports a YAML snapshot of your snippets, bundled together "
-            "as a single zip in the backups folder.\n\n"
-            "Backups are never deleted automatically; remove old files yourself once "
-            "you no longer need them."
+            "QSnippet backs up your snippets automatically before an update changes "
+            "how they are stored. You can also take a backup at any time."
         )
         desc.setObjectName("SettingsCardDescription")
         desc.setWordWrap(True)
@@ -118,7 +116,20 @@ class BackupSettingsPage(QWidget):
 
         self.history_header = QLabel("History")
         self.history_header.setObjectName("SettingsCardTitle")
-        content.addWidget(self.history_header)
+        self.history_help = HelpButton(
+            "Every backup QSnippet has made, newest first. Long values are cut "
+            "short; hover a cell to see the full text, or use the buttons on the "
+            "right of each row to open its files.",
+            title="Backup History",
+            parent=self,
+        )
+        history_row = QHBoxLayout()
+        history_row.setContentsMargins(0, 0, 0, 0)
+        history_row.setSpacing(4)
+        history_row.addWidget(self.history_header, alignment=Qt.AlignVCenter)
+        history_row.addWidget(self.history_help, alignment=Qt.AlignVCenter)
+        history_row.addStretch()
+        content.addLayout(history_row)
 
         self.empty_label = QLabel("No backups have been made yet.")
         self.empty_label.setObjectName("SettingsCardDescription")
@@ -150,6 +161,16 @@ class BackupSettingsPage(QWidget):
         self.open_folder_btn.setCursor(Qt.PointingHandCursor)
         self.open_folder_btn.clicked.connect(self.on_open_folder)
         actions.addWidget(self.open_folder_btn)
+
+        self.backup_help = HelpButton(
+            "Each backup is a single zip in the backups folder containing a copy "
+            "of the database and a YAML snapshot of your snippets.\n\n"
+            "Backups are never deleted automatically; remove old files yourself "
+            "once you no longer need them.",
+            title="What's in a Backup?",
+            parent=self,
+        )
+        actions.addWidget(self.backup_help, alignment=Qt.AlignVCenter)
 
         actions.addStretch()
         return actions

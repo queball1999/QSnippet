@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor
 
 from utils.file_utils import FileUtils, parse_and_validate_snippets
 from .password_field import PasswordField
+from .help_button import HelpButton
 
 logger = logging.getLogger(__name__)
 
@@ -168,7 +169,27 @@ class ImportExportWizard(QDialog):
             else "Select Snippets to Export"
         )
         self.title_label.setObjectName("ImportExportTitle")
-        root.addWidget(self.title_label)
+        if self.mode == "export":
+            self.export_help = HelpButton(
+                "The checked snippets are saved to a YAML file with their names, "
+                "triggers, text, folders, tags, and paste options.\n\n"
+                "Not included: custom placeholder values, version history, and app "
+                "settings. A snippet that uses a custom placeholder such as {{email}} "
+                "keeps the token, so create that placeholder on the other device too.\n\n"
+                "Snippets in a locked vault cannot be selected. Unlock the vault "
+                "first to include them.",
+                title="What's in an Export?",
+                parent=self,
+            )
+            title_row = QHBoxLayout()
+            title_row.setContentsMargins(0, 0, 0, 0)
+            title_row.setSpacing(4)
+            title_row.addWidget(self.title_label, alignment=Qt.AlignVCenter)
+            title_row.addWidget(self.export_help, alignment=Qt.AlignVCenter)
+            title_row.addStretch()
+            root.addLayout(title_row)
+        else:
+            root.addWidget(self.title_label)
 
         # Vault lock warning (shown when vault snippets are locked on export,
         # or when encrypted snippets detected on import)
@@ -203,7 +224,26 @@ class ImportExportWizard(QDialog):
 
             options_title = QLabel("Vault Export Options")
             options_title.setObjectName("VaultOptionsSectionTitle")
-            vopt_lay.addWidget(options_title)
+            self.vault_export_help = HelpButton(
+                "• Neither option: vault snippets are written as plain text. Anyone "
+                "with the file can read them, so you will be asked to confirm.\n\n"
+                "• Encrypt entire export: the whole file is encrypted with your vault "
+                "password and can be imported on any device by entering that password. "
+                "Best for moving vault snippets to another device.\n\n"
+                "• Keep vault snippets encrypted: only vault snippets stay encrypted, "
+                "using this device's vault key. They can only be imported where this "
+                "same vault is unlocked, normally this device. Everything else in the "
+                "file is plain text.",
+                title="How Vault Snippets Are Exported",
+                parent=self,
+            )
+            options_title_row = QHBoxLayout()
+            options_title_row.setContentsMargins(0, 0, 0, 0)
+            options_title_row.setSpacing(4)
+            options_title_row.addWidget(options_title, alignment=Qt.AlignVCenter)
+            options_title_row.addWidget(self.vault_export_help, alignment=Qt.AlignVCenter)
+            options_title_row.addStretch()
+            vopt_lay.addLayout(options_title_row)
 
             # Option 1 - encrypt entire file (shown only when vault is configured)
             self.encrypt_export_check = QCheckBox(

@@ -203,6 +203,9 @@ OBJECT_NAME_FONTS: dict[str, tuple[str, bool]] = {
     "TutorialProgress":          ("small",  False),
     "TutorialBtn":               ("medium", False),
     "TutorialNextBtn":           ("medium", True),
+    # Help (?) popups
+    "HelpPopupTitle":            ("medium", True),
+    "HelpPopupBody":             ("small",  False),
 }
 
 # Themes that should inherit the Windows system accent color
@@ -1201,6 +1204,34 @@ QLabel#TrayCloseToastTitle {{
     color: {c['text']};
 }}
 QLabel#TrayCloseToastMessage {{
+    color: {c['text_muted']};
+}}
+
+/* Help (?) button and its popup card */
+QToolButton#HelpBtn {{
+    background: transparent;
+    border: none;
+    padding: 2px;
+}}
+QToolButton#HelpBtn:hover, QToolButton#HelpBtn:focus {{
+    background-color: {c['hover']};
+    border-radius: {r4}px;
+}}
+QToolButton#HelpBtn:pressed {{
+    background-color: {c['selected']};
+    border-radius: {r4}px;
+}}
+QFrame#HelpPopupCard {{
+    background-color: {c['panel']};
+    border: 1px solid {c['border']};
+    border-radius: {r8}px;
+}}
+QLabel#HelpPopupTitle {{
+    background: transparent;
+    color: {c['text']};
+}}
+QLabel#HelpPopupBody {{
+    background: transparent;
     color: {c['text_muted']};
 }}
 

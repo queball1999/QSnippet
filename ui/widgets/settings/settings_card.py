@@ -1,9 +1,12 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, QSizePolicy, QPushButton
 from PySide6.QtCore import Qt
 
+from ui.widgets.help_button import HelpButton
+
 
 class SettingsCard(QWidget):
-    def __init__(self, title: str, description: str, control: QWidget, reset_btn: QPushButton = None, parent=None):
+    def __init__(self, title: str, description: str, control: QWidget, reset_btn: QPushButton = None,
+                 help_text: str = "", parent=None):
         super().__init__(parent)
 
         self.title_text = title
@@ -23,7 +26,15 @@ class SettingsCard(QWidget):
 
         header = QHBoxLayout()
         header.setSpacing(8)
-        header.addWidget(title_label, 1)
+        if help_text and help_text.strip():
+            # Title hugs its text so the (?) sits right beside it
+            title_label.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred)
+            header.addWidget(title_label)
+            self.help_btn = HelpButton(help_text.strip(), title=title, parent=self)
+            header.addWidget(self.help_btn, alignment=Qt.AlignVCenter)
+            header.addStretch(1)
+        else:
+            header.addWidget(title_label, 1)
         if reset_btn:
             header.addWidget(reset_btn, alignment=Qt.AlignRight | Qt.AlignVCenter)
         header.addWidget(control, alignment=Qt.AlignRight | Qt.AlignVCenter)

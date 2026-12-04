@@ -4,9 +4,10 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QComboBox, QFrame, QScrollArea
 )
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 
 from ui.widgets.QAnimatedSwitch import QAnimatedSwitch
+from ui.widgets.help_button import HelpButton
 
 logger = logging.getLogger(__name__)
 
@@ -56,13 +57,27 @@ class VaultSettingsPage(QWidget):
         # Status row
         self.status_label = QLabel("Status: Not configured")
         self.status_label.setObjectName("VaultStatusLabel")
-        content.addWidget(self.status_label)
+        self.about_help = HelpButton(
+            "Vault snippets are encrypted with AES-256-GCM and can only be read "
+            "after you unlock the vault with your password.\n\n"
+            "The encryption key material lives in this device's config file, not in "
+            "the database. A synced or copied database cannot be unlocked on another "
+            "device; move vault content with an encrypted export and import.",
+            title="About the Vault",
+            parent=self,
+        )
+        status_row = QHBoxLayout()
+        status_row.setContentsMargins(0, 0, 0, 0)
+        status_row.setSpacing(4)
+        status_row.addWidget(self.status_label, alignment=Qt.AlignVCenter)
+        status_row.addWidget(self.about_help, alignment=Qt.AlignVCenter)
+        status_row.addStretch()
+        content.addLayout(status_row)
 
         # Description
         desc = QLabel(
-            "The Vault encrypts snippets with AES-256-GCM. "
-            "It is designed for snippets containing personal information you paste frequently "
-            "(addresses, account numbers, etc.).\n\n"
+            "The Vault encrypts snippets containing personal information you paste "
+            "frequently (addresses, account numbers, etc.).\n\n"
             "The Vault is NOT a replacement for a dedicated password manager."
         )
         desc.setObjectName("SettingsCardDescription")
@@ -80,7 +95,20 @@ class VaultSettingsPage(QWidget):
             off_text="Prompt to unlock vault on application launch",
         )
         self.launch_switch.stateChanged.connect(self.on_launch_changed)
-        content.addWidget(self.launch_switch)
+        self.launch_help = HelpButton(
+            "When on, QSnippet asks for your vault password as soon as it starts.\n\n"
+            "When off, vault snippets stay locked until you unlock them yourself "
+            "from the lock icon in the folder tree.",
+            title="Unlock on Launch",
+            parent=self,
+        )
+        launch_row = QHBoxLayout()
+        launch_row.setContentsMargins(0, 0, 0, 0)
+        launch_row.setSpacing(4)
+        launch_row.addWidget(self.launch_switch, alignment=Qt.AlignVCenter)
+        launch_row.addWidget(self.launch_help, alignment=Qt.AlignVCenter)
+        launch_row.addStretch()
+        content.addLayout(launch_row)
 
         # Auto-lock timeout
         timeout_row = QHBoxLayout()
@@ -93,6 +121,14 @@ class VaultSettingsPage(QWidget):
             self.timeout_combo.addItem(label, minutes)
         self.timeout_combo.currentIndexChanged.connect(self.on_timeout_changed)
         timeout_row.addWidget(self.timeout_combo)
+        self.timeout_help = HelpButton(
+            "After this long without using a vault snippet, the vault locks itself "
+            "and asks for your password again.\n\n"
+            "\"Never\" keeps it unlocked until QSnippet closes.",
+            title="Auto-Lock",
+            parent=self,
+        )
+        timeout_row.addWidget(self.timeout_help, alignment=Qt.AlignVCenter)
         timeout_row.addStretch()
         content.addLayout(timeout_row)
 

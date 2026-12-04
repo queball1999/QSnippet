@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QThread, Signal
 
+from ui.widgets.help_button import HelpButton
+
 logger = logging.getLogger(__name__)
 
 
@@ -112,12 +114,7 @@ class DbSettingsPage(QWidget):
 
         # Description
         desc = QLabel(
-            "Set a custom directory for the snippets database file (snippets.db).\n\n"
-            "Supported locations include cloud-synced folders (NextCloud, OneDrive, Dropbox, etc.) "
-            "and network shares (SMB/NFS). This allows your snippets to follow you across devices.\n\n"
-            "Vault snippets are the exception: their key material lives in this device's config "
-            "file rather than in the database, so a synced database cannot be unlocked on another "
-            "device. Move vault content with an encrypted export and import.\n\n"
+            "Set a custom directory for the snippets database file (snippets.db). "
             "Leave blank to use the default app data location."
         )
         desc.setObjectName("SettingsCardDescription")
@@ -148,7 +145,24 @@ class DbSettingsPage(QWidget):
         # Directory picker
         dir_lbl = QLabel("Custom database directory:")
         dir_lbl.setObjectName("SettingsCardTitle")
-        content.addWidget(dir_lbl)
+        self.dir_help = HelpButton(
+            "Supported locations include cloud-synced folders (NextCloud, OneDrive, "
+            "Dropbox, etc.) and network shares (SMB/NFS). This allows your snippets "
+            "to follow you across devices.\n\n"
+            "Vault snippets are the exception: their key material lives in this "
+            "device's config file rather than in the database, so a synced database "
+            "cannot be unlocked on another device. Move vault content with an "
+            "encrypted export and import.",
+            title="Choosing a Location",
+            parent=self,
+        )
+        dir_row = QHBoxLayout()
+        dir_row.setContentsMargins(0, 0, 0, 0)
+        dir_row.setSpacing(4)
+        dir_row.addWidget(dir_lbl, alignment=Qt.AlignVCenter)
+        dir_row.addWidget(self.dir_help, alignment=Qt.AlignVCenter)
+        dir_row.addStretch()
+        content.addLayout(dir_row)
 
         path_row = QHBoxLayout()
         self.path_edit = QLineEdit()

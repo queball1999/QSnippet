@@ -12,9 +12,13 @@ from utils.keyboard_utils import extract_dynamic_placeholder_names
 from .QAnimatedSwitch import QAnimatedSwitch
 from .CheckableComboBox import CheckableComboBox
 from .password_field import eye_icons
+from .help_button import HelpButton
 
 # Fixed-width mask shown for encrypted snippet content so the real length is never leaked
 SNIPPET_MASK = "•" * 12
+
+# Space between one toggle's (?) and the next toggle's label in a switch row
+SWITCH_GROUP_GAP = 10
 
 class SnippetForm(QWidget):
     # Signals to notify parent
@@ -65,12 +69,14 @@ class SnippetForm(QWidget):
         Returns:
             None
         """
-        self.instructions_text = """Fill out the form below to add a new snippet or modify an existing one. 
-
-Use the toggle to turn this snippet on or off without deleting it. Perfect for temporarily disabling shortcuts you don’t need right now. 
+        self.instructions_text = """Fill out the form below to add a new snippet or modify an existing one.
 
 When you’re done, click Save to apply your changes, or Cancel to return to the home screen without saving."""
-        
+
+        self.enabled_help_text = """Use the toggle to turn this snippet on or off without deleting it.
+
+Perfect for temporarily disabling shortcuts you don’t need right now."""
+
         self.trigger_requirements = """Trigger Requirements:
     • Must begin with a special character (e.g. ! @ # $ % ^ & * ( ) - + = , . / < >)  
     • Between 1 and 255 characters long  
@@ -86,11 +92,15 @@ but otherwise make it something you’ll remember for each snippet.
 
 Snippets come in handy for text you enter often or for standard messages you send regularly."""
 
-        self.return_tooltip = """After inserting your snippet, do you need to press return or enter?"""
+        self.return_help_text = """Turn this on to press Enter automatically right after the snippet is pasted.
 
-        self.paste_style_tooltip = """QSnippet supports 2 ways to paste your snippet: 
-    • Paste From Clipboard - copies the text to your system clipboard and pastes it in one go.
-    • Simulate Typing - simulates typing each character (useful in apps or fields that block direct clipboard pastes)."""
+Handy for chat apps, search boxes, or terminal commands where you would press Enter anyway."""
+
+        self.paste_style_help_text = """QSnippet supports 2 ways to paste your snippet:
+
+• Paste From Clipboard: copies the text to your system clipboard and pastes it in one go.
+
+• Simulate Typing: types each character one at a time. Useful in apps or fields that block direct clipboard pastes."""
 
     def initUI(self):
         """
@@ -144,8 +154,11 @@ Snippets come in handy for text you enter often or for standard messages you sen
                                            toggle_size=self.main.small_toggle_size,
                                            start_state=start_state,
                                            parent=self)
-        
-        self.return_switch = QAnimatedSwitch(objectName="return_switch",
+        self.enabled_help = HelpButton(self.enabled_help_text,
+                                       title="Enable or Disable Snippet",
+                                       parent=self)
+
+        self.return_switch =QAnimatedSwitch(objectName="return_switch",
                                            on_text="Press Enter After Snippet",
                                            off_text="Press Enter After Snippet",
                                            text_position="left",
@@ -153,7 +166,9 @@ Snippets come in handy for text you enter often or for standard messages you sen
                                            toggle_size=self.main.small_toggle_size,
                                            start_state="off",
                                            parent=self)
-        self.return_switch.setToolTip(self.return_tooltip)
+        self.return_help = HelpButton(self.return_help_text,
+                                      title="Press Enter After Snippet",
+                                      parent=self)
         
         self.style_switch = QAnimatedSwitch(objectName="style_switch",
                                            on_text="Paste From Clipboard",
@@ -163,7 +178,9 @@ Snippets come in handy for text you enter often or for standard messages you sen
                                            toggle_size=self.main.small_toggle_size,
                                            start_state="on",
                                            parent=self)
-        self.style_switch.setToolTip(self.paste_style_tooltip)
+        self.style_help = HelpButton(self.paste_style_help_text,
+                                     title="Paste Style",
+                                     parent=self)
 
         # Form fields
         self.new_label = QLabel("Name<span style='color:red'>*</span>")
@@ -330,13 +347,17 @@ Snippets come in handy for text you enter often or for standard messages you sen
 
 
         # Add Widgets to Grid
+        # Enabled toggle + (?) live in the Name column so the row is never
+        # wider than the Name input; the switch hugs its content so both sit
+        # at the left edge instead of drifting with the window width.
         first_row = QGridLayout()
-        first_row.addWidget(self.new_label, 0, 0, 1, 1, Qt.AlignLeft)
-        first_row.addWidget(self.new_input, 1, 0, 1, 1)
-        first_row.addWidget(self.label_counter, 2, 0, 1, 1, Qt.AlignRight)
-        first_row.addWidget(self.trigger_label, 0, 1, 1, 1, Qt.AlignLeft)
-        first_row.addWidget(self.trigger_input, 1, 1, 1, 1)
-        first_row.addWidget(self.trigger_counter, 2, 1, 1, 1, Qt.AlignRight)
+        first_row.addLayout(self.switch_row([(self.enabled_switch, self.enabled_help)]), 0, 0, 1, 1)
+        first_row.addWidget(self.new_label, 1, 0, 1, 1, Qt.AlignLeft)
+        first_row.addWidget(self.new_input, 2, 0, 1, 1)
+        first_row.addWidget(self.label_counter, 3, 0, 1, 1, Qt.AlignRight)
+        first_row.addWidget(self.trigger_label, 1, 1, 1, 1, Qt.AlignLeft)
+        first_row.addWidget(self.trigger_input, 2, 1, 1, 1)
+        first_row.addWidget(self.trigger_counter, 3, 1, 1, 1, Qt.AlignRight)
 
         second_row = QGridLayout()
         second_row.addWidget(self.folder_label, 0, 0, 1, 1, Qt.AlignLeft)
@@ -349,8 +370,7 @@ Snippets come in handy for text you enter often or for standard messages you sen
 
         layout.addWidget(self.form_title, 0, 0, 1, 3, Qt.AlignLeft)
         layout.addWidget(self.instructions_widget, 1, 0, 1, 3)
-        layout.addWidget(self.enabled_switch, 2, 0, 1, 1, Qt.AlignLeft)
-        layout.addLayout(first_row, 3, 0, 1, 3)
+        layout.addLayout(first_row, 2, 0, 1, 3)
         layout.addLayout(second_row, 4, 0, 1, 3)
         snippet_header = QHBoxLayout()
         snippet_header.setContentsMargins(0, 0, 0, 0)
@@ -362,8 +382,10 @@ Snippets come in handy for text you enter often or for standard messages you sen
         snippet_header.addWidget(self.popout_btn, alignment=Qt.AlignVCenter)
         layout.addLayout(snippet_header, 5, 0, 1, 3)
         layout.addWidget(self.snippet_input, 6, 0, 1, 3)
-        layout.addWidget(self.return_switch, 7, 0, 1, 1, Qt.AlignLeft)
-        layout.addWidget(self.style_switch, 7, 1, 1, 1, Qt.AlignLeft)
+        layout.addLayout(self.switch_row([
+            (self.return_switch, self.return_help),
+            (self.style_switch, self.style_help),
+        ]), 7, 0, 1, 3)
         layout.addLayout(btn_layout, 8, 0, 1, 3)
 
         # Set explicit tab order!
@@ -378,6 +400,34 @@ Snippets come in handy for text you enter often or for standard messages you sen
         self.setTabOrder(self.delete_btn, self.cancel_btn)
 
         QTimer.singleShot(0, self.applyStyles)  # Ensure styles are applied after full initialization
+
+    def switch_row(self, pairs: list) -> QHBoxLayout:
+        """
+        Pack toggles and their (?) buttons into one left-aligned row.
+
+        Each switch is sized to its content (it defaults to Expanding, which
+        would shove the toggle and (?) to the far right of the cell). The (?)
+        sits flush against its toggle, since both widgets already carry their
+        own padding; consecutive pairs are separated by SWITCH_GROUP_GAP.
+
+        Args:
+            pairs (list[tuple[QAnimatedSwitch, HelpButton]]): Toggles in
+                display order, each with the (?) shown after it.
+
+        Returns:
+            QHBoxLayout: The row, ready to add to a parent layout.
+        """
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        for index, (switch, help_btn) in enumerate(pairs):
+            if index:
+                row.addSpacing(SWITCH_GROUP_GAP)
+            switch.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred)
+            row.addWidget(switch, alignment=Qt.AlignVCenter)
+            row.addWidget(help_btn, alignment=Qt.AlignVCenter)
+        row.addStretch()
+        return row
 
     def clear_form(self):
         """

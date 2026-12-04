@@ -134,6 +134,7 @@ class SettingsCategoryPage(QWidget):
 
             # Leaf Settings
             description = meta.get("description", "")
+            help_text = meta.get("help", "") or ""
             control = self.create_widget(key, meta)
 
             # Create reset button (visible only when value != default)
@@ -145,11 +146,12 @@ class SettingsCategoryPage(QWidget):
                 description=description,
                 control=control,
                 reset_btn=reset_btn,
+                help_text=help_text,
             )
             layout.addWidget(card)
 
             self.search_targets[key] = [
-                (card, f"{title} {description}".lower())
+                (card, f"{title} {description} {help_text}".lower())
             ]
 
         layout.addItem(QSpacerItem(20, 20, QSizePolicy.Expanding, QSizePolicy.Expanding))
